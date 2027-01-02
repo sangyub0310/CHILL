@@ -93,6 +93,8 @@ body{font-size:17px;line-height:1.72}.eyebrow,.kicker,.label{font-size:13px}.nav
 .profile-sections .editorial-list{margin:0;padding:0 0 0 1.25em;list-style:disc outside;color:var(--muted);font-family:var(--body-copy);font-size:16px;line-height:inherit;overflow-wrap:anywhere;}
 .profile-sections .editorial-list li{margin:0;padding:0;}
 .profile-sections .editorial-list li::marker{color:var(--accent);}
+.profile-sections .editorial-list em{font-style:italic;font-family:inherit;font-weight:inherit;}
+
 
 /* Compact contact details without empty lines. */
 #contact p { margin:0; }
@@ -130,7 +132,7 @@ const initials=n=>String(n).replace(/,.*$/,'').split(/\s+/).filter(Boolean).map(
 const photo=(p)=>`<div class="photo"><span>${esc(initials(p.name))}</span>${imgUrl(p.photo)?`<img src="${esc(imgUrl(p.photo))}" alt="${esc(p.name)}" onerror="this.remove()">`:''}</div>`;
 const profileBtn=(group,i)=>`<button type="button" class="profile-link" data-profile="${group}:${i}">Profile ↗</button>`;
 function profileList(v){return String(v).split(/\n/).filter(Boolean).map(line=>/^<.*>$/.test(line)?`<h4>${esc(line.slice(1,-1))}</h4>`:`<p class="cv-entry">${esc(line)}</p>`).join('')}
-function editorialList(v){return `<ul class="editorial-list">${String(v).split(/\n/).map(t=>t.trim()).filter(Boolean).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`}
+function editorialList(v){return `<ul class="editorial-list">${String(v).split(/\n/).map(t=>t.trim()).filter(Boolean).map(t=>{const m=t.match(/^(Editorial Board Member|Ad hoc reviewer)\s*:\s*(.*)$/i);return m?`<li>${esc(m[1])}: <em>${esc(m[2])}</em></li>`:`<li>${esc(t)}</li>`}).join('')}</ul>`}
 function openProfile(group,i){const p=group==='pi'?data.pi:data[group]?.[i];if(!p)return;const sections=[['Research Interest',p.interest],['Introduction',p.bio],['Papers',p.papers],['Grants',p.grants],['Conference',p.conference],['Award',p.awards],['Education',p.education],['Appointments & experience',p.career||p.detail],['Research projects',p.projects],['Editorial activity',p.editorial]].filter(([k,v])=>String(v||'').trim());$('profileContent').innerHTML=`<div class="profile-hero">${photo(p)}<div><p class="eyebrow${group==='pi'?' pi-heading':''}">${group==='pi'?'Principal investigator':'Lab member'}</p><h2 id="profileTitle">${esc(p.name)}</h2><p class="profile-role">${esc(group==='pi'?String(p.role||p.detail).replace(/\s*[,;\u00b7–—-]?\s*Principal Investigator\s*$/i,''): (p.role||p.detail))}</p><p>${email(p.email)}</p>${group==='pi'?link(data.site.scholar,'Google Scholar'):''}</div></div><div class="profile-sections">${sections.map(([k,v])=>`<section><h3>${esc(k)}</h3>${k==='Editorial activity'?editorialList(v):['Papers','Grants','Conference','Award','Education'].includes(k)?profileList(v):`<p>${esc(v)}</p>`}</section>`).join('')}</div>`;$('profileDialog').showModal()}
 $('profileClose').onclick=()=>$('profileDialog').close();document.addEventListener('click',e=>{const b=e.target.closest('[data-profile]');if(b){const [g,i]=b.dataset.profile.split(':');openProfile(g,Number(i))}});
 function alignMemberCards(){const grid=$('peopleGrid');if(!grid)return;const fields=['name','degree','interest','email','action'];for(const field of fields){const elements=grid.querySelectorAll('.member-'+field);let height=0;for(const el of elements)height=Math.max(height,el.getBoundingClientRect().height);const value=Math.ceil(height)+'px',key='--member-'+field+'-h';if(grid.style.getPropertyValue(key)!==value)grid.style.setProperty(key,value)}}
